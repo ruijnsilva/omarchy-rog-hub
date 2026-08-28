@@ -94,13 +94,32 @@ get_status() {
   fan_mode=$(get_fan_mode)
   
   local dgpu_path
-  dgpu_path=$(find /sys/bus/pci/devices/*/class -exec grep -l '0x030000' {} + 2>/dev/null | head -1 | sed 's|/class$||' || true)
-  if [[ -n "$dgpu_path" && -d "$dgpu_path" ]]; then
-    gpu_mode="Hybrid"
-    gpu_pwr=$(cat "$dgpu_path/power/runtime_status" 2>/dev/null || echo "active")
+  if command -v supergfxctl >/dev/null 2>&1; then
+    local sgfx
+    sgfx=$(supergfxctl -g 2>/dev/null || echo "")
+    if [[ -n "$sgfx" ]]; then
+      gpu_mode="$sgfx"
+    else
+      gpu_mode="Integrated"
+    fi
   else
-    gpu_mode="Integrated"
+    dgpu_path=$(find /sys/bus/pci/devices/*/class -exec grep -lE '0x030200|0x030000' {} + 2>/dev/null | tail -1 | sed 's|/class$||' || true)
+    if [[ -n "$dgpu_path" && -d "$dgpu_path" ]]; then
+      gpu_mode="Hybrid"
+    else
+      gpu_mode="Integrated"
+    fi
+  fi
+
+  # Detect dGPU power status
+  local dgpu_pwr_file
+  dgpu_pwr_file=$(find /sys/bus/pci/devices/*/vendor -exec grep -l '0x10de' {} + 2>/dev/null | head -1 | sed 's|/vendor$|/power/runtime_status|' || true)
+  if [[ -n "$dgpu_pwr_file" && -r "$dgpu_pwr_file" ]]; then
+    gpu_pwr=$(cat "$dgpu_pwr_file" 2>/dev/null || echo "active")
+  elif [[ "$gpu_mode" == "Integrated" ]]; then
     gpu_pwr="off"
+  else
+    gpu_pwr="active"
   fi
   
   # Detect optional hardware/tools
@@ -143,7 +162,7 @@ set_boost() {
     label="CPU Boost DISABLED"
   fi
   if command -v omarchy-notification-send >/dev/null 2>&1; then
-    omarchy-notification-send -g  "ROG Hub" "$label" -t 2000 >/dev/null 2>&1 || true
+    omarchy-notification-send -g 󰓅 "ROG Hub" "$label" -t 2000 >/dev/null 2>&1 || true
   fi
 }
 
@@ -195,11 +214,30 @@ set_fan_curve() {
 }
 
 set_profile() {
-  local name="$1"
+  local raw="$1"
+  local name="Quiet"
+  local pp_name="power-saver"
+  case "${raw,,}" in
+    performance|perf)
+      name="Performance"
+      pp_name="performance"
+      ;;
+    balanced)
+      name="Balanced"
+      pp_name="balanced"
+      ;;
+    quiet|power-saver|*)
+      name="Quiet"
+      pp_name="power-saver"
+      ;;
+  esac
+
   if command -v asusctl >/dev/null 2>&1; then
     asusctl profile set "$name" >/dev/null 2>&1 || true
   fi
-  powerprofilesctl set "$(echo "$name" | tr '[:upper:]' '[:lower:]' | sed 's/quiet/power-saver/')" >/dev/null 2>&1 || true
+  if command -v powerprofilesctl >/dev/null 2>&1; then
+    powerprofilesctl set "$pp_name" >/dev/null 2>&1 || true
+  fi
   
   local fan_mode
   fan_mode=$(get_fan_mode)
