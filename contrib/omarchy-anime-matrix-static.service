@@ -1,0 +1,9 @@
+[Unit]
+Description=Show the static Omarchy logo on the AniMe Matrix
+After=graphical-session.target
+Conflicts=omarchy-anime-matrix-animated.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/asusctl anime --off-when-suspended true --enable-display true image --path %h/.local/share/omarchy/anime-matrix/omarchy-screensaver-logo.png --scale 0.76 --x-pos 0.0 --y-pos 3.0 --angle 0.6457718232 --bright 1.0
+RemainAfterExit=yes

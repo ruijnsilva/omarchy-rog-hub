@@ -1,0 +1,10 @@
+[Unit]
+Description=Show the saved animated Omarchy logo on the AniMe Matrix
+After=graphical-session.target
+Conflicts=omarchy-anime-matrix-static.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/asusctl anime --off-when-suspended true --enable-display true gif --path %h/.local/share/omarchy/anime-matrix/omarchy-decrypt-letter-spaced-balanced-strong-contrast-faster.gif --scale 0.88 --x-pos -1.5 --y-pos 2.5 --angle 0.6457718232 --bright 1.0 --loops 0
+Restart=on-failure
+RestartSec=2

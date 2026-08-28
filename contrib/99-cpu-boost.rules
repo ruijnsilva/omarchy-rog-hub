@@ -1,0 +1,2 @@
+# Grant user write permissions to CPU boost control sysfs node
+KERNEL=="boost", SUBSYSTEM=="cpu", RUN+="/bin/chmod 666 /sys/devices/system/cpu/cpufreq/boost"

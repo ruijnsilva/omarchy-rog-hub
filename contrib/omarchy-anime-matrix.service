@@ -1,0 +1,13 @@
+[Unit]
+Description=Manage the Omarchy AniMe Matrix mode
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/bash %h/.config/omarchy/plugins/ruijnsilva.asus-rog/controller.sh monitor
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

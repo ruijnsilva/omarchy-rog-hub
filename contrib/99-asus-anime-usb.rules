@@ -1,0 +1,3 @@
+# Prevent Linux USB autosuspend from putting the ASUS AniMe Matrix USB controller to sleep
+# Vendor: 0b05 (ASUSTek), Product: 193b (AniMe Matrix Controller)
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0b05", ATTR{idProduct}=="193b", ATTR{power/control}="on"

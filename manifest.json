@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "ruijnsilva.asus-rog",
+  "name": "ROG Hub",
+  "version": "1.0.0",
+  "author": "ruijnsilva",
+  "description": "Unified ASUS ROG Laptop hardware management: CPU Boost, Fan Curves, GPU Modes, Power Profiles, and AniMe Matrix.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "RogCenter.qml"
+  },
+  "barWidget": {
+    "displayName": "ROG Hub",
+    "description": "Unified control for ASUS ROG performance, cooling, GPU, and AniMe Matrix.",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
