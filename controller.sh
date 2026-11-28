@@ -9,8 +9,12 @@ ANIME_AUTO_FILE="$ANIME_DIR/auto_optimize"
 
 mkdir -p "$STATE_DIR"
 
-COOL_CURVE="20c:10%,45c:25%,50c:40%,55c:55%,60c:70%,65c:80%,75c:90%,85c:100%"
-SILENT_CURVE="20c:0%,45c:10%,50c:20%,55c:25%,60c:35%,70c:50%,80c:65%,90c:80%"
+# Optimized fan curves:
+# - COOL_CURVE: Constant gentle baseline airflow (25%) at idle to eliminate thermal pulsing, assertive scaling under load
+# - SILENT_CURVE: 0 RPM dead-silent idle up to 55°C, starting above motor stall speed (20%) at 60°C
+# - TURBO_CURVE: Maximum cooling power for sustained heavy workloads
+COOL_CURVE="20c:25%,50c:35%,55c:45%,60c:60%,70c:75%,75c:85%,80c:95%,90c:100%"
+SILENT_CURVE="20c:0%,55c:0%,60c:20%,65c:30%,70c:45%,75c:60%,80c:75%,90c:90%"
 TURBO_CURVE="20c:50%,40c:70%,50c:85%,60c:100%,70c:100%,80c:100%,85c:100%,90c:100%"
 
 BOOST_PATH="/sys/devices/system/cpu/cpufreq/boost"
@@ -203,7 +207,9 @@ set_fan_curve() {
       fi
       ;;
     default|stock)
-      asusctl fan-curve --mod-profile "$profile" --enable-fan-curves false >/dev/null 2>&1 || true
+      for p in Quiet Balanced Performance; do
+        asusctl fan-curve --mod-profile "$p" --enable-fan-curves false >/dev/null 2>&1 || true
+      done
       asusctl fan-curve --default >/dev/null 2>&1 || true
       echo "default" > "$FAN_STATE_FILE"
       if command -v omarchy-notification-send >/dev/null 2>&1; then

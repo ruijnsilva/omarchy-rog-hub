@@ -10,7 +10,8 @@ BarWidget {
 
   readonly property string homePath: String(Quickshell.env("HOME") || "")
   readonly property string controllerPath: root.homePath + "/.config/omarchy/plugins/ruijnsilva.asus-rog/controller.sh"
-  readonly property color foregroundColor: root.bar ? root.bar.barForeground : Color.foreground
+  readonly property color popupForeground: Color.popups.text
+  readonly property color dimForeground: Color.muted
 
   property bool boostEnabled: false
   property string cpuTemp: ""
@@ -193,7 +194,7 @@ BarWidget {
 
         Text {
           text: "󰈐 ROG Control Center"
-          color: root.foregroundColor
+          color: root.popupForeground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.title
           font.bold: true
@@ -210,15 +211,15 @@ BarWidget {
           anchors.verticalCenter: parent.verticalCenter
           implicitWidth: badgeText.implicitWidth + Style.space(12)
           implicitHeight: badgeText.implicitHeight + Style.space(6)
-          color: "transparent"
-          borderSpec: Border.controlSpec("normal", Color.accent, Color.accent)
+          color: Style.normalFillFor(root.popupForeground, Color.accent)
+          borderSpec: Border.controlSpec("normal", root.popupForeground, Color.accent)
           radius: Style.cornerRadius
 
           Text {
             id: badgeText
             anchors.centerIn: parent
             text: root.activeProfile.toUpperCase()
-            color: Color.accent
+            color: root.popupForeground
             font.family: root.bar ? root.bar.fontFamily : Style.font.family
             font.pixelSize: Style.font.caption
             font.bold: true
@@ -234,8 +235,9 @@ BarWidget {
 
         BorderSurface {
           width: (parent.width - Style.space(16)) / 3
-          implicitHeight: Style.space(38)
-          color: Qt.rgba(root.foregroundColor.r, root.foregroundColor.g, root.foregroundColor.b, 0.04)
+          implicitHeight: Style.space(42)
+          color: Style.normalFillFor(root.popupForeground, Color.accent)
+          borderSpec: Border.controlSpec("normal", root.popupForeground, Color.accent)
           radius: Style.cornerRadius
 
           Column {
@@ -244,15 +246,15 @@ BarWidget {
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
               text: "CPU"
-              color: Qt.darker(root.foregroundColor, 1.45)
+              color: root.dimForeground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
-              font.pixelSize: Style.font.nano
+              font.pixelSize: Style.font.caption
               font.bold: true
             }
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
               text: root.cpuTemp !== "" ? root.cpuTemp : "N/A"
-              color: root.foregroundColor
+              color: root.popupForeground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.bodySmall
               font.bold: true
@@ -262,8 +264,9 @@ BarWidget {
 
         BorderSurface {
           width: (parent.width - Style.space(16)) / 3
-          implicitHeight: Style.space(38)
-          color: Qt.rgba(root.foregroundColor.r, root.foregroundColor.g, root.foregroundColor.b, 0.04)
+          implicitHeight: Style.space(42)
+          color: Style.normalFillFor(root.popupForeground, Color.accent)
+          borderSpec: Border.controlSpec("normal", root.popupForeground, Color.accent)
           radius: Style.cornerRadius
 
           Column {
@@ -272,15 +275,15 @@ BarWidget {
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
               text: "GPU"
-              color: Qt.darker(root.foregroundColor, 1.45)
+              color: root.dimForeground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
-              font.pixelSize: Style.font.nano
+              font.pixelSize: Style.font.caption
               font.bold: true
             }
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
               text: root.gpuTemp !== "" ? root.gpuTemp : "N/A"
-              color: root.foregroundColor
+              color: root.popupForeground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.bodySmall
               font.bold: true
@@ -290,8 +293,9 @@ BarWidget {
 
         BorderSurface {
           width: (parent.width - Style.space(16)) / 3
-          implicitHeight: Style.space(38)
-          color: Qt.rgba(root.foregroundColor.r, root.foregroundColor.g, root.foregroundColor.b, 0.04)
+          implicitHeight: Style.space(42)
+          color: Style.normalFillFor(root.popupForeground, Color.accent)
+          borderSpec: Border.controlSpec("normal", root.popupForeground, Color.accent)
           radius: Style.cornerRadius
 
           Column {
@@ -300,15 +304,15 @@ BarWidget {
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
               text: "FAN SPEED"
-              color: Qt.darker(root.foregroundColor, 1.45)
+              color: root.dimForeground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
-              font.pixelSize: Style.font.nano
+              font.pixelSize: Style.font.caption
               font.bold: true
             }
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
               text: root.cpuRpm !== "" && root.cpuRpm !== "0" ? root.cpuRpm + " RPM" : "Silent"
-              color: Color.accent
+              color: root.popupForeground
               font.family: root.bar ? root.bar.fontFamily : Style.font.family
               font.pixelSize: Style.font.bodySmall
               font.bold: true
@@ -317,12 +321,12 @@ BarWidget {
         }
       }
 
-      PanelSeparator { foreground: root.foregroundColor }
+      PanelSeparator { foreground: root.popupForeground }
 
       // 1. Power Profile Section
       PanelSectionHeader {
         text: "POWER PROFILE"
-        foreground: root.foregroundColor
+        foreground: root.popupForeground
       }
 
       Row {
@@ -334,7 +338,7 @@ BarWidget {
           text: "󰌶 Quiet"
           bordered: true
           selected: root.activeProfile === "Quiet"
-          foreground: root.foregroundColor
+          foreground: root.popupForeground
           onClicked: root.setProfile("Quiet")
         }
 
@@ -343,7 +347,7 @@ BarWidget {
           text: "󰾅 Balanced"
           bordered: true
           selected: root.activeProfile === "Balanced"
-          foreground: root.foregroundColor
+          foreground: root.popupForeground
           onClicked: root.setProfile("Balanced")
         }
 
@@ -352,19 +356,19 @@ BarWidget {
           text: "󱐋 Perf"
           bordered: true
           selected: root.activeProfile === "Performance"
-          foreground: root.foregroundColor
+          foreground: root.popupForeground
           onClicked: root.setProfile("Performance")
         }
       }
 
-      PanelSeparator { foreground: root.foregroundColor }
+      PanelSeparator { foreground: root.popupForeground }
 
       // 2. CPU Boost Section
       Row {
         width: parent.width
         PanelSectionHeader {
           text: "CPU PERFORMANCE"
-          foreground: root.foregroundColor
+          foreground: root.popupForeground
           anchors.verticalCenter: parent.verticalCenter
         }
         Item {
@@ -375,7 +379,7 @@ BarWidget {
           id: boostStatusText
           anchors.verticalCenter: parent.verticalCenter
           text: root.boostEnabled ? "Active (Max Clocks)" : "Eco (Base Clocks)"
-          color: root.boostEnabled ? Color.accent : Qt.darker(root.foregroundColor, 1.45)
+          color: root.boostEnabled ? Style.selectedStateColor(root.popupForeground, Color.accent) : root.dimForeground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -388,19 +392,19 @@ BarWidget {
         leftAlign: true
         bordered: true
         selected: root.boostEnabled
-        foreground: root.foregroundColor
+        foreground: root.popupForeground
         tooltipText: "When disabled, CPU temperatures drop by 15-25°C with base clock speeds."
         onClicked: root.toggleBoost()
       }
 
-      PanelSeparator { foreground: root.foregroundColor }
+      PanelSeparator { foreground: root.popupForeground }
 
       // 3. Cooling & Fan Curves
       Row {
         width: parent.width
         PanelSectionHeader {
           text: "COOLING FAN CURVE"
-          foreground: root.foregroundColor
+          foreground: root.popupForeground
           anchors.verticalCenter: parent.verticalCenter
         }
         Item {
@@ -411,7 +415,7 @@ BarWidget {
           id: fanStatusText
           anchors.verticalCenter: parent.verticalCenter
           text: root.fanModeLabel
-          color: Color.accent
+          color: root.popupForeground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -427,8 +431,8 @@ BarWidget {
           text: "󰈐 Aggressive"
           bordered: true
           selected: root.fanMode === "cool"
-          foreground: root.foregroundColor
-          tooltipText: "Aggressive ramp starting from 45°C. Keeps system cool at 45-55°C."
+          foreground: root.popupForeground
+          tooltipText: "Constant gentle airflow (25%) at idle to eliminate heat buildup, aggressive ramp under load."
           onClicked: root.setFanCurve("cool")
         }
 
@@ -437,8 +441,8 @@ BarWidget {
           text: "󰂛 Silent"
           bordered: true
           selected: root.fanMode === "silent"
-          foreground: root.foregroundColor
-          tooltipText: "Low noise curve optimized for quiet environments."
+          foreground: root.popupForeground
+          tooltipText: "0 RPM dead-silent idle up to 55°C, starting above motor stall speed (20%) at 60°C."
           onClicked: root.setFanCurve("silent")
         }
       }
@@ -452,8 +456,8 @@ BarWidget {
           text: "󱐋 Turbo 100%"
           bordered: true
           selected: root.fanMode === "turbo"
-          foreground: root.foregroundColor
-          tooltipText: "Forces maximum 100% fan speed for heavy gaming or compiles."
+          foreground: root.popupForeground
+          tooltipText: "Forces maximum fan speed for heavy gaming or intensive compiles."
           onClicked: root.setFanCurve("turbo")
         }
 
@@ -462,20 +466,20 @@ BarWidget {
           text: "󰁯 Factory"
           bordered: true
           selected: root.fanMode === "default"
-          foreground: root.foregroundColor
-          tooltipText: "Reset fan curves to ASUS default firmware profiles."
+          foreground: root.popupForeground
+          tooltipText: "Reset fan curves to ASUS default firmware profiles with hardware hysteresis."
           onClicked: root.setFanCurve("default")
         }
       }
 
-      PanelSeparator { foreground: root.foregroundColor }
+      PanelSeparator { foreground: root.popupForeground }
 
       // 4. GPU Mode Section
       Row {
         width: parent.width
         PanelSectionHeader {
           text: "GPU MODE"
-          foreground: root.foregroundColor
+          foreground: root.popupForeground
           anchors.verticalCenter: parent.verticalCenter
         }
         Item {
@@ -486,7 +490,7 @@ BarWidget {
           id: gpuStatusText
           anchors.verticalCenter: parent.verticalCenter
           text: root.gpuMode + " (" + root.gpuPwr + ")"
-          color: root.gpuPwr === "active" ? Color.accent : Qt.darker(root.foregroundColor, 1.45)
+          color: root.gpuPwr === "active" ? Style.selectedStateColor(root.popupForeground, Color.accent) : root.dimForeground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -498,13 +502,13 @@ BarWidget {
         text: root.gpuMode === "Integrated" ? "󰢮 Switch to Hybrid Mode (dGPU On)" : "󰢮 Switch to Integrated Mode (Save Power)"
         leftAlign: true
         bordered: true
-        foreground: root.foregroundColor
+        foreground: root.popupForeground
         tooltipText: "Open Omarchy's GPU mode switcher"
         onClicked: root.switchGpuMode()
       }
 
       PanelSeparator {
-        foreground: root.foregroundColor
+        foreground: root.popupForeground
         visible: root.hasAnime
       }
 
@@ -514,7 +518,7 @@ BarWidget {
         visible: root.hasAnime
         PanelSectionHeader {
           text: "ANIME MATRIX LID"
-          foreground: root.foregroundColor
+          foreground: root.popupForeground
           anchors.verticalCenter: parent.verticalCenter
         }
         Item {
@@ -525,7 +529,7 @@ BarWidget {
           id: animeStatusText
           anchors.verticalCenter: parent.verticalCenter
           text: root.animeMode.toUpperCase() + (root.animeAuto ? " (AUTO)" : "")
-          color: root.animeMode !== "off" ? Color.accent : Qt.darker(root.foregroundColor, 1.45)
+          color: root.animeMode !== "off" ? Style.selectedStateColor(root.popupForeground, Color.accent) : root.dimForeground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -538,7 +542,7 @@ BarWidget {
         label: "Auto Battery Optimization"
         description: "Off on battery, animated/static on AC power."
         checked: root.animeAuto
-        foreground: root.foregroundColor
+        foreground: root.popupForeground
         titleSize: Style.font.bodySmall
         descriptionSize: Style.font.caption
         onClicked: root.toggleAnimeAuto()
@@ -554,7 +558,7 @@ BarWidget {
           text: "󰌵 Off"
           bordered: true
           selected: root.animeMode === "off"
-          foreground: root.foregroundColor
+          foreground: root.popupForeground
           onClicked: root.setAnimeMode("off")
         }
 
@@ -563,7 +567,7 @@ BarWidget {
           text: "󰌶 Static"
           bordered: true
           selected: root.animeMode === "static"
-          foreground: root.foregroundColor
+          foreground: root.popupForeground
           onClicked: root.setAnimeMode("static")
         }
 
@@ -572,7 +576,7 @@ BarWidget {
           text: "󰑋 Animated"
           bordered: true
           selected: root.animeMode === "animated"
-          foreground: root.foregroundColor
+          foreground: root.popupForeground
           onClicked: root.setAnimeMode("animated")
         }
       }
